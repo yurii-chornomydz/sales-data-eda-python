@@ -13,10 +13,15 @@ Three tables from a training dataset:
 ## What was done
 
 1. Data overview: structure, size and keys for joining the tables
-2. Data cleaning: missing values, data types, duplicates, anomalies
-3. Merging the tables into one dataframe (1,330 rows, no rows lost)
+2. Data cleaning:
+   - filled missing values (82 country codes, 2 `Units Sold`, 1 region)
+   - converted dates to datetime
+   - found hidden text duplicates in `Sales Channel` (`Online` vs `online`) and merged them
+   - fixed the Namibia country code `NA`, which pandas reads as a missing value by default
+   - checked anomalies (negative values, loss-making orders, shipping before order date)
+3. Merging the tables into one dataframe (1,330 rows, no rows lost, join keys validated)
 4. KPIs: revenue, cost, profit, average order value, geography
-5. Profit by category, region, country and sales channel
+5. Profit and margin by category, region, country and sales channel
 6. Delivery time analysis (ship date minus order date)
 7. Correlation between delivery time and profit
 8. Sales dynamics by month
@@ -28,26 +33,33 @@ Three tables from a training dataset:
 - Python: pandas, numpy, matplotlib, seaborn
 - Google Colab
 
+## How to run
+
+Put `events.csv`, `products.csv` and `countries.csv` in the same folder as the notebook (in Google Colab the notebook reads them from Google Drive, folder `Mate`; change `DATA_DIR` in the first cell if needed) and run all cells.
+
 ## Key findings
 
 - **Scale:** revenue $1.70B, cost $1.20B, profit $501.8M (margin about 29.4%). The average order is $1.28M, so this is large wholesale (B2B), not retail.
-- **Categories:** Cosmetics bring the most profit ($92.7M). Office Supplies have the highest revenue ($402.2M) and $78.0M profit. Fruits give the lowest profit ($1.4M) even though about 592K units were sold.
-- **Geography:** among orders with a known country, Europe gives 94.7% of profit ($449.0M) and Asia 5.3% ($25.2M). The business depends heavily on one region.
+- **Categories:** Cosmetics bring the most profit ($92.7M, margin about 40%). Office Supplies have the highest revenue ($402.2M) and $78.0M profit, but a below-average margin (about 19%). Clothes have the highest margin (about 67%), Meat the lowest (about 14%).
+- **Fruits:** the lowest profit ($1.4M) even though about 592K units were sold. The unit price is only about $9, so revenue is just $5.5M. The margin (about 26%) is close to average.
+- **Geography:** among orders with a known country, Europe gives 94.7% of profit ($449.0M) and Asia 5.3% ($25.2M). The business depends heavily on one region. Andorra is the top country by profit, Ukraine is second; the gap between the top 5 countries is small.
 - **Sales channels:** online and offline are almost equal: offline 667 orders and $253.9M profit, online 663 orders and $248.0M profit.
-- **Delivery:** average time from order to shipment is 24.8 days (from 0 to 50) and is similar across categories, regions and top countries.
+- **Delivery:** average time from order to shipment is 24.8 days (from 0 to 50) and is similar across categories (about 21 to 27 days), regions and top countries.
 - **Delivery vs profit:** Pearson correlation is 0.06, so there is no linear link between shipping time and profit.
-- **Time patterns:** no clear seasonality and no strong day-of-week effect. Monthly profit jumps between about $2M and $10M, which looks like big periodic contracts.
+- **Time patterns:** profit is spread fairly evenly across days of the week ($64M to $79M). Monthly profit jumps between about $2M and $11M and shows no single seasonal pattern.
 
 ## Recommendations
 
-- Grow sales of high-margin Cosmetics.
-- Review prices or minimum order size for Fruits, which sell in large volume but earn almost nothing.
+- Grow sales of high-margin categories such as Cosmetics and Clothes.
+- Review prices or minimum order size for Fruits: high volume, very low price per unit.
 - Reduce the dependence on Europe by looking for distributors in Asia.
-- Consider faster shipping for perishable categories (Fruits, Vegetables).
+- Check the sales structure in Ukraine (second by profit) and the potential for growth there.
+- Shipping speed could be tested for perishable categories (Fruits, Vegetables). This is a hypothesis: the data has no information about spoilage or customer complaints.
 
 ## Limitations
 
-- 82 orders (6.2%) have no country, so they are left out of the geographic analysis.
+- 82 orders (6.2%, about 5.5% of profit) have no country, so they are left out of the geographic analysis.
 - 2 missing values in Units Sold were filled with the median.
 - Only two macro-regions (Europe and Asia) are present in the data.
+- Only 1,330 orders over 7.5 years with an average order above $1M: monthly totals depend on a few large deals, so the data is not enough to confirm or rule out seasonality.
 - Pearson correlation shows only a linear link, and the data comes from a training dataset.
